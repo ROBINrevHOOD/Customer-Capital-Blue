@@ -1,0 +1,731 @@
+/* src/style.css */
+
+/* --------- CSS Custom Properties --------- */
+:root {
+  /* Colors */
+  --bg-dark: #000000;
+  --bg-dark-surface: #0a0a0a;
+  --bg-ivory: #FFFFFF;
+  
+  --color-primary: #2563EB;
+  --color-red: #D81448;
+  
+  --text-light: #E8E4DC;
+  --text-light-muted: rgba(232, 228, 220, 0.5);
+  
+  --text-dark: #1A1714;
+  --text-dark-muted: #8A8278;
+
+  /* Typography */
+  --font-serif: 'Space Grotesk', sans-serif;
+  --font-sans: 'Inter', sans-serif;
+  --font-mono: 'Space Mono', monospace;
+
+  /* Theme States (driven by GSAP) */
+  --theme-bg: var(--bg-dark);
+  --theme-text: var(--text-light);
+  --theme-text-muted: var(--text-light-muted);
+}
+
+/* --------- Reset & Global --------- */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* No pure black, no pure white. No border radius. */
+html, body {
+  width: 100%;
+  min-height: 100vh;
+  background-color: var(--theme-bg);
+  color: var(--theme-text);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0s linear; /* Let GSAP handle transition if needed, but css vars are good too */
+  cursor: none; /* Custom cursor */
+}
+
+::selection {
+  background: var(--color-primary);
+  color: var(--bg-dark);
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+  cursor: none;
+}
+
+button, input {
+  font-family: inherit;
+  border: none;
+  outline: none;
+  border-radius: 0; /* Strict requirement */
+  background: transparent;
+}
+
+ul {
+  list-style: none;
+}
+
+.container {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 5vw;
+  width: 100%;
+}
+
+/* --------- Custom Cursor --------- */
+#custom-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 9999;
+}
+.cursor-dot {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background-color: var(--color-primary);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: width 0.2s, height 0.2s;
+}
+.cursor-ring {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--color-primary);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: width 0.3s, height 0.3s;
+}
+
+/* Hover active state via JS adding class */
+body.hover-active .cursor-dot {
+  width: 12px;
+  height: 12px;
+}
+body.hover-active .cursor-ring {
+  width: 48px;
+  height: 48px;
+}
+
+/* --------- Scroll Progress Bar --------- */
+#scroll-progress {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 2px;
+  height: 100vh;
+  background-color: transparent;
+  z-index: 1000;
+}
+.scroll-progress-fill {
+  width: 100%;
+  height: 0%;
+  background-color: var(--color-primary);
+  transform-origin: bottom;
+}
+
+/* --------- Navigation --------- */
+#navigation {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  padding: 2.5rem 5vw;
+  z-index: 100;
+  pointer-events: none;
+}
+#navigation > * {
+  pointer-events: auto;
+}
+.nav-left {
+  font-family: var(--font-serif);
+  font-weight: 300;
+  font-size: 1.5rem;
+  letter-spacing: 0.02em;
+  color: var(--theme-text);
+  transition: color 0.5s ease;
+}
+.nav-right {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  letter-spacing: 0.05em;
+  color: var(--color-primary);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  position: relative;
+}
+.nav-right::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 0%;
+  height: 1px;
+  background-color: var(--color-primary);
+  transition: width 0.3s ease;
+}
+.nav-right:hover::after {
+  width: 100%;
+}
+.nav-arrow {
+  transition: transform 0.3s ease;
+}
+.nav-right:hover .nav-arrow {
+  transform: translateX(4px);
+}
+
+/* --------- WebGL Canvas --------- */
+#webgl-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+  background-color: transparent;
+}
+
+/* --------- Preloader --------- */
+#preloader {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: #FFFFFF;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.preloader-text {
+  font-family: var(--font-serif);
+  color: #0A0806;
+  font-size: 3rem;
+  opacity: 0; /* Will be animated */
+  clip-path: inset(0 100% 0 0); /* For manual stroke reveal via GSAP */
+}
+
+/* --------- Main App Layout --------- */
+#app {
+  position: relative;
+  z-index: 10; /* Above Canvas */
+}
+
+/* Sections */
+.section {
+  position: relative;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  /* Min height but often driven by content or GSAP pinning */
+}
+
+/* Typography Helpers */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--theme-text-muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 2rem;
+}
+.headline-serif {
+  font-family: var(--font-serif);
+  font-size: clamp(3rem, 5vw, 5rem);
+  line-height: 1.1;
+  font-weight: 300;
+  margin-bottom: 2rem;
+}
+.text-dark-bold {
+  font-weight: 500;
+}
+.text-primary {
+  color: var(--color-primary) !important;
+}
+
+/* ---- 01 Hero ---- */
+.hero {
+  height: 100vh;
+  align-items: center;
+  text-align: center;
+}
+.hero-content {
+  opacity: 0; /* Wait for preloader to animate in */
+}
+.hero-label {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--text-light-muted);
+  letter-spacing: 0.05em;
+  margin-bottom: 3rem;
+  line-height: 1.6;
+}
+.hero-headline {
+  font-family: var(--font-serif);
+  font-size: clamp(4rem, 7vw, 7rem);
+  line-height: 1;
+  font-weight: 300;
+  color: var(--text-light);
+  margin-bottom: 2rem;
+}
+.hero-gold-line {
+  width: 60px;
+  height: 2px;
+  background-color: var(--color-primary);
+  margin: 0 auto 2rem auto;
+  /* Breathes via GSAP */
+}
+.hero-subline {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--color-primary);
+  letter-spacing: 0.1em;
+}
+.hero-scroll-prompt {
+  position: absolute;
+  bottom: 5vh;
+  left: 5vw;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--text-light-muted);
+  letter-spacing: 0.05em;
+}
+
+/* ---- 02 Convergence ---- */
+.convergence {
+  height: 100vh; /* Standard viewport height */
+  align-items: center;
+}
+.convergence-text-1, .convergence-text-2 {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-sans);
+  font-size: clamp(2rem, 3vw, 3rem);
+  line-height: 1.3;
+  font-weight: 300;
+  color: var(--text-light);
+  text-align: center;
+  opacity: 0; /* Animated */
+  visibility: hidden;
+}
+
+/* ---- 03 Architecture ---- */
+.architecture {
+  min-height: 100vh;
+  padding: 20vh 0;
+  align-items: center;
+  background-color: var(--bg-ivory);
+  color: var(--text-dark);
+}
+.architecture-layout {
+  display: flex;
+  justify-content: space-between;
+}
+.arch-left {
+  width: 50%;
+}
+.stamp-container {
+  margin-top: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.stamp-word {
+  opacity: 0; /* Animated */
+  /* headline-serif classes cover the rest */
+}
+.arch-subheading {
+  font-family: var(--font-sans);
+  font-size: 1.25rem;
+  line-height: 1.5;
+  color: var(--text-dark-muted);
+  margin-top: 3rem;
+  max-width: 80%;
+}
+
+/* ---- 04 Model ---- */
+.model {
+  min-height: 100vh;
+  color: var(--text-light);
+  padding: 10vh 0; /* Reduced gaps */
+}
+.model-layout {
+  display: flex;
+  flex-direction: column;
+}
+.cards-container {
+  display: flex;
+  gap: 2rem;
+  margin-top: 6rem;
+  margin-bottom: 4rem;
+  justify-content: space-between;
+}
+.monolith-card {
+  width: 32%;
+  height: 480px;
+  background-color: var(--bg-dark-surface);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: crosshair;
+}
+.monolith-card:hover {
+  transform: translateY(-8px);
+}
+/* Spotlight Border Glow */
+.monolith-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgba(37, 99, 235, 0.4), /* Gold border glow */
+    transparent 40%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+.monolith-card:hover::before {
+  opacity: 1;
+}
+/* Spotlight Inner Glow */
+.monolith-card::after {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: radial-gradient(
+    600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgba(37, 99, 235, 0.05), /* Deep gold internal reflection */
+    transparent 40%
+  );
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+.monolith-card:hover::after {
+  opacity: 1;
+}
+/* Monolith Content Layering */
+.monolith-content {
+  position: relative;
+  z-index: 10;
+  height: 100%;
+  padding: 3rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.monolith-card:hover .monolith-content {
+  transform: translateY(-10px); /* Lifts the whole text block up slightly */
+}
+.monolith-sector {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  color: var(--text-light-muted);
+}
+.monolith-metric {
+  font-family: var(--font-serif);
+  font-size: 4rem; /* Adjusted slightly to fit container beautifully */
+  font-weight: 300;
+  margin: 1.5rem 0 1rem 0;
+}
+.monolith-sub {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--text-light-muted);
+}
+.monolith-reveal {
+  margin-top: auto; /* Push to absolute bottom of the card */
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.6s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.6s, transform 0.6s;
+  transform: translateY(20px);
+}
+.monolith-card:hover .monolith-reveal {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transform: translateY(0);
+}
+.monolith-reveal-inner {
+  overflow: hidden;
+}
+.monolith-insight {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--text-light);
+  padding-top: 1.5rem;
+}
+.client-disclaimer {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--text-light-muted);
+  line-height: 1.5;
+}
+
+/* ---- 05 Manifesto ---- */
+.manifesto {
+  height: 35vh; /* Reduced gap - forms a continuous band */
+  background-color: var(--bg-ivory);
+  color: var(--text-dark);
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+  border-top: 1px solid var(--color-primary);
+  border-bottom: 1px solid var(--color-primary);
+}
+.manifesto-label {
+  position: absolute;
+  top: -2rem; /* Will be offset outside border technically, per brief right above border */
+  right: 5vw;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--text-dark-muted);
+}
+.marquee-track {
+  display: flex;
+  white-space: nowrap;
+  width: 100%;
+}
+.marquee-content {
+  display: flex;
+  align-items: center;
+  padding-right: 2rem;
+}
+.m-large { font-family: var(--font-serif); font-size: 5rem; font-weight: 500; }
+.m-medium { font-family: var(--font-serif); font-size: 3.5rem; font-weight: 500;}
+.m-small { font-family: var(--font-serif); font-size: 1.6rem; font-weight: 500;}
+.m-dot { color: var(--color-primary); margin: 0 2rem; font-size: 2rem; }
+
+/* ---- 06 Philosophy ---- */
+.philosophy {
+  min-height: 100vh;
+  color: var(--text-dark);
+  padding: 15vh 0 25vh 0; /* More gap at the bottom */
+}
+.philosophy-layout {
+  display: flex;
+  justify-content: center;
+  gap: 10%;
+  position: relative;
+}
+.phil-left {
+  width: 40%;
+  text-align: right; /* Points to the center line */
+}
+.sticky-headline {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end; /* Align the content to the right edge facing the line */
+  width: 100%;
+}
+.sticky-headline .headline-serif {
+  margin-bottom: 0;
+}
+.phil-right {
+  width: 40%;
+  display: flex;
+  position: relative;
+}
+.phil-flow-line-container {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 0;
+  bottom: -10vh; /* bleed down slightly */
+  width: 2px;
+  background-color: rgba(0, 0, 0, 0.1);
+}
+.phil-flow-line-fill {
+  width: 100%;
+  height: 0%;
+  background-color: var(--color-primary);
+  transform-origin: top;
+}
+.phil-blocks-container {
+  display: flex;
+  flex-direction: column;
+  gap: 6rem;
+}
+.phil-block {
+  opacity: 0; /* Animated */
+  transform: translateY(20px);
+}
+.phil-label {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  color: var(--text-dark-muted);
+  margin-bottom: 1.5rem;
+}
+.phil-body {
+  font-size: 1.5rem;
+  line-height: 1.5;
+  font-weight: 300;
+}
+
+/* ---- 07 Investor ---- */
+.investor {
+  min-height: 100vh;
+  color: var(--text-light);
+  align-items: center;
+  text-align: center;
+  padding: 10vh 0; /* reduced gap */
+}
+.investor-icosa-placeholder {
+  height: 200px;
+  margin: 0 auto 3rem auto;
+}
+.investor-body {
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 3vw, 3rem);
+  line-height: 1.3;
+  margin-bottom: 4rem;
+  font-style: italic;
+}
+.investor-cta {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  letter-spacing: 0.1em;
+  color: var(--color-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  position: relative;
+  transition: letter-spacing 0.3s ease;
+}
+.investor-cta .arrow {
+  transition: transform 0.3s ease;
+}
+.investor-cta::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 0%;
+  height: 1px;
+  background-color: var(--color-primary);
+  transition: width 0.3s ease;
+}
+.investor-cta:hover {
+  letter-spacing: 0.15em;
+}
+.investor-cta:hover .arrow {
+  transform: translateX(6px);
+}
+.investor-cta:hover::after {
+  width: 100%;
+}
+
+/* ---- 08 CTA ---- */
+.cta {
+  min-height: 100vh;
+  color: var(--text-light);
+  align-items: center;
+  text-align: center;
+  padding: 20vh 0;
+  position: relative;
+  z-index: 10;
+}
+.gold-italic {
+  color: var(--color-primary);
+  font-style: italic;
+}
+.blinking-cursor {
+  animation: blink 1s step-end infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+.fade-in-delayed, .fade-in-delayed-2 {
+  opacity: 0;
+}
+.cta-body {
+  font-family: var(--font-sans);
+  font-size: 1.1rem;
+  line-height: 1.6;
+  font-weight: 300;
+  margin: 4rem auto;
+  max-width: 600px;
+}
+.input-row {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  margin-bottom: 2rem;
+}
+.cta-email {
+  background: transparent;
+  border-bottom: 1px solid rgba(27, 71, 225, 0.4);
+  color: var(--text-light);
+  font-family: var(--font-mono);
+  font-size: 1.2rem;
+  padding: 0.5rem 0;
+  width: 300px;
+  text-align: center;
+  transition: border-color 0.3s ease;
+}
+.cta-email::placeholder {
+  color: var(--text-light-muted);
+}
+.cta-email:focus {
+  border-bottom-color: var(--color-primary);
+}
+.cta-submit {
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  color: var(--color-primary);
+  margin-left: 1rem;
+  cursor: none;
+  transition: transform 0.3s ease;
+}
+.cta-submit:hover {
+  transform: translateX(4px);
+}
+.cta-bottom {
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  color: var(--text-light-muted);
+}
+
+/* ---- Footer ---- */
+.footer {
+  color: var(--text-light);
+  padding: 3rem 5vw;
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid rgba(27, 71, 225, 0.3);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  letter-spacing: 0.05em;
+  position: relative;
+  z-index: 10;
+}
+.footer-left {
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+}
